@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>G-IPO-V 单 SKU 生命周期跟踪 · 高保真原型</title>
+<link rel="stylesheet" href="assets/element-ui.css">
+<style>
+  :root{
+    --ink:#1F242B; --ink2:#5A6572; --ink3:#8A94A0; --line:#E6E9EE; --bg:#F5F7FA;
+    --blue:#2B6CB0; --red:#D7192C; --green:#2E9C6B; --amber:#E08B2E; --slate:#5B7A99;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--ink);font:13px/1.55 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  #app,.shell{height:100%}
+  .hdr{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);
+       padding:0 18px;height:56px !important}
+  .brand{display:flex;align-items:baseline;gap:10px;font-weight:600;font-size:15px;letter-spacing:.2px}
+  .brand span{font-size:11.5px;color:var(--ink3);font-weight:400;letter-spacing:0}
+  .hdr-right{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink2)}
+  .hdr-right .lbl{color:var(--ink3);font-size:11.5px}
+  .chip{display:inline-block;border:1px solid var(--line);border-radius:3px;padding:0 4px;font-size:10px;color:var(--ink3);line-height:15px}
+  .chip.calc{color:#2B6CB0;border-color:#CFE0F2;background:#F3F8FE}
+  .user{display:flex;align-items:center;gap:6px;padding-left:10px;border-left:1px solid var(--line)}
+  .avatar{width:24px;height:24px;border-radius:50%;background:#2B6CB0;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px}
+  .aside{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column}
+  .aside .el-menu{border-right:0;flex:1;padding-top:6px}
+  .aside .el-menu-item{height:42px;line-height:42px;font-size:13px;color:#4A5563}
+  .aside .el-menu-item.is-active{background:#F1F6FC;color:var(--blue);font-weight:600;border-right:2px solid var(--blue)}
+  .aside-foot{padding:10px 12px;font-size:11px;color:var(--ink3);line-height:1.7;border-top:1px solid var(--line)}
+  .aside-foot b{color:var(--ink2);font-weight:600}
+  .main{padding:16px 18px 28px;overflow:auto}
+  .page-hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+  .page-hd h2{margin:0;font-size:17px;font-weight:600;letter-spacing:.2px}
+  .page-hd h2 small{font-size:11.5px;color:var(--ink3);font-weight:400;margin-left:8px;letter-spacing:0}
+  .page-hd .acts{display:flex;gap:8px}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:4px}
+  .panel-hd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--ink)}
+  .panel-hd .sub{font-weight:400;color:var(--ink3);font-size:11.5px;margin-left:8px}
+  .panel-bd{padding:12px 14px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);
+           border-radius:4px;padding:10px 12px;margin-bottom:12px}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:4px;padding:12px 14px}
+  .card .k{font-size:11.5px;color:var(--ink3)}
+  .card .v{font-size:24px;font-weight:600;letter-spacing:.5px;margin-top:2px}
+  .card .v small{font-size:11.5px;font-weight:400;color:var(--ink3);margin-left:4px}
+  .card .bars{display:flex;gap:3px;margin-top:8px;height:22px;align-items:flex-end}
+  .card .bar{flex:1;background:#EDF1F6;border-radius:2px;position:relative;min-height:3px}
+  .card .bar i{position:absolute;left:0;right:0;bottom:0;border-radius:2px}
+  .card .lg{display:flex;gap:10px;margin-top:6px;font-size:10.5px;color:var(--ink3);flex-wrap:wrap}
+  .card .lg em{font-style:normal;display:inline-flex;align-items:center;gap:3px}
+  .dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+  /* 阶段徽标 */
+  .st{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
+  .st i{width:7px;height:7px;border-radius:2px;display:inline-block}
+  .st-导入期 i{background:var(--slate)} .st-导入期{color:#4A6076}
+  .st-成长期 i{background:var(--green)} .st-成长期{color:#227A54}
+  .st-成熟期 i{background:var(--blue)} .st-成熟期{color:#245C93}
+  .st-衰退观察期 i{background:var(--amber)} .st-衰退观察期{color:#A96517}
+  .st-退市评估期 i{background:var(--red)} .st-退市评估期{color:#A81425}
+  .st-待判定 i{background:#B9C0C9;border:1px dashed #98A1AC} .st-待判定{color:#6D7885}
+  /* 表格 */
+  .el-table th{background:#FAFBFC !important;color:var(--ink2);font-weight:600;font-size:12px}
+  .el-table td{font-size:12.5px}
+  .el-table--small td,.el-table--small th{padding:7px 0}
+  .cell-sku{line-height:1.35}
+  .cell-sku b{font-weight:600;font-size:12.5px}
+  .cell-sku span{display:block;color:var(--ink3);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .muted{color:var(--ink3)}
+  .num{font-variant-numeric:tabular-nums}
+  .tr-up{color:#227A54} .tr-dn{color:#A81425}
+  .row-hover{cursor:pointer}
+  .foot-note{margin-top:10px;font-size:11px;color:var(--ink3);line-height:1.7}
+  .foot-note b{color:var(--ink2)}
+  /* 详情 */
+  .d-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px}
+  .d-title h2{margin:0 0 4px;font-size:19px;font-weight:600}
+  .d-title .meta{font-size:12px;color:var(--ink3);display:flex;gap:14px;flex-wrap:wrap}
+  .d-title .meta b{color:var(--ink2);font-weight:500}
+  .grid-2{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px}
+  .chart{width:100%;height:240px}
+  .ev-rule{background:#FAFBFC;border-left:2px solid var(--blue);padding:8px 10px;font-size:12px;line-height:1.8;color:#3A4653;border-radius:0 3px 3px 0}
+  .ev-kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin-top:8px;font-size:12px}
+  .ev-kv div{display:flex;justify-content:space-between;border-bottom:1px dashed #EDF0F4;padding-bottom:4px}
+  .ev-kv span{color:var(--ink3)}
+  .side-item{padding:9px 0;border-bottom:1px solid #F0F2F5;font-size:12px}
+  .side-item:last-child{border-bottom:0}
+  .side-item .t{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}
+  .side-item .d{color:var(--ink3);font-size:11.5px;line-height:1.6}
+  .miss{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;font-size:12px;border-bottom:1px dashed #EDF0F4}
+  .miss:last-child{border-bottom:0}
+  /* 上传 */
+  .steps{margin:4px 0 16px}
+  .drop{border:1px dashed #C8D0DA;border-radius:6px;background:#FBFCFE;padding:26px;text-align:center;color:var(--ink3);cursor:pointer;transition:.15s}
+  .drop:hover{border-color:var(--blue);background:#F6FAFF;color:var(--blue)}
+  .drop b{display:block;color:var(--ink2);font-size:13px;margin-bottom:4px}
+  .val-tabs{margin-top:4px}
+  .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;font-size:11px;line-height:17px;text-align:center;color:#fff}
+  .badge.red{background:var(--red)} .badge.amber{background:var(--amber)} .badge.blue{background:var(--blue)}
+  .ok-box{text-align:center;padding:26px 0}
+  .ok-box .ico{font-size:34px;color:var(--green)}
+  .ok-box h3{margin:8px 0 4px;font-size:15px}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  .kpi{background:#FAFBFC;border:1px solid var(--line);border-radius:4px;padding:10px}
+  .kpi .k{font-size:11px;color:var(--ink3)} .kpi .v{font-size:18px;font-weight:600;margin-top:2px}
+  .form-note{font-size:11px;color:var(--ink3);margin-top:4px}
+  .el-footer{height:34px !important;line-height:34px;background:#fff;border-top:1px solid var(--line);
+             color:var(--ink3);font-size:11px;padding:0 18px}
+  .el-dialog__header{border-bottom:1px solid var(--line);padding:12px 16px}
+  .el-dialog__body{font-size:13px;line-height:1.8}
+  .el-dialog__footer{padding:10px 16px;border-top:1px solid var(--line)}
+  .modal-kv{background:#FAFBFC;border:1px solid var(--line);border-radius:4px;padding:10px 12px;font-size:12.5px;line-height:2}
+  .modal-kv b{font-weight:600}
+  .warn-tip{font-size:11.5px;color:var(--amber);margin-top:6px}
+  .tabs-line .el-tabs__header{margin-bottom:14px}
+  .el-timeline-item__content{font-size:12px}
+  .el-timeline{padding-left:2px}
+  .el-timeline-item{padding-bottom:14px}
+  .el-timeline-item__timestamp{font-size:11px;color:var(--ink3)}
+  @media (max-width:1280px){ .cards{grid-template-columns:repeat(2,1fr)} .grid-2{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div id="app" v-cloak>
+  <el-container class="shell">
+    <el-header class="hdr">
+      <div class="brand">G-IPO-V <span>单 SKU 生命周期跟踪 · 高保真原型</span></div>
+      <div class="hdr-right">
+        <span class="lbl">数据截止月</span>
+        <el-select v-model="cutoff" size="small" style="width:118px" @change="onCutoff">
+          <el-option v-for="m in cutoffOptions" :key="m" :label="m" :value="m"></el-option>
+        </el-select>
+        <span class="chip" title="源表字段原样展示">源</span>
+        <span class="chip calc" title="系统计算值">算</span>
+        <el-select v-model="role" size="small" style="width:104px">
+          <el-option label="业务操作员" value="操作员"></el-option>
+          <el-option label="业务负责人" value="负责人"></el-option>
+          <el-option label="系统管理员" value="管理员"></el-option>
+        </el-select>
+        <div class="user"><div class="avatar">朱</div><span>朱俊 · 市场部</span></div>
+      </div>
+    </el-header>
+    <el-container>
+      <el-aside width="196px" class="aside">
+        <el-menu :default-active="page" @select="go">
+          <el-menu-item index="overview"><i class="el-icon-s-data"></i><span>生命周期概览</span></el-menu-item>
+          <el-menu-item index="upload"><i class="el-icon-upload2"></i><span>数据上传</span></el-menu-item>
+          <el-menu-item index="target"><i class="el-icon-s-management"></i><span>目标与方案</span></el-menu-item>
+          <el-menu-item index="observe"><i class="el-icon-data-line"></i><span>方案观察</span></el-menu-item>
+        </el-menu>
+        <div class="aside-foot">
+          <b>口径</b>：周期判断只用当期销售数（件）<br>
+          <b>规则</b>：阈值来自 V2.0 评审稿，标注"待验证"项不做制度<br>
+          <b>状态</b>：{{ cutoff }} 快照 · {{ metrics.length }} 个 SKU
+        </div>
+      </el-aside>
+      <el-main class="main">
+        <component :is="pageComp" :metrics="metrics" :warnings="warnings" :cutoff="cutoff"
+                   :role="role" :sku-code="skuCode" @nav="go" @open-sku="openSku" @refresh="refresh"></component>
+      </el-main>
+    </el-container>
+    <el-footer>原型口径：需求文档 V0.1 · 阈值与"明显偏离"统计量为占位实现，待内部数据回测后启用 · 数据为演示数据</el-footer>
+  </el-container>
+</div>
+<script src="assets/vue.min.js"></script>
+<script src="assets/element-ui.js"></script>
+<script src="assets/echarts.min.js"></script>
+<script src="data.js"></script>
+<script src="state.js"></script>
+<script src="share-db.js"></script>
+<script src="app.js"></script>
+<script src="upload-page.js"></script>
+<script src="app2.js"></script>
+</body>
+</html>
